@@ -51,6 +51,12 @@ public class EnemyAlertState : EnemyState
         }
     }
 
+    public override void OnDamage()
+    {
+        Debug.Log("Вдарили під час пошуку!");
+        enemy.StateMachine.ChangeState(enemy.ChaseState);
+    }
+
     private IEnumerator AlertSequence()
     {
         yield return new WaitForSeconds(1f);
@@ -85,7 +91,7 @@ public class EnemyAlertState : EnemyState
     private IEnumerator RotateSensor(float targetAngle, float duration)
     {
         Quaternion startRot = enemy.EyeSensor.localRotation; //початково куди дивиться сенсор
-        Quaternion endRot = Quaternion.Euler(0, targetAngle, 0); // кут куди треба глянути
+        Quaternion endRot = _defaultSensorRotation * Quaternion.Euler(0, targetAngle, 0);
 
         float time = 0;
         while (time < duration)// поворот

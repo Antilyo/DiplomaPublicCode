@@ -14,6 +14,7 @@ public class PlayerController : MonoBehaviour
     public float walkSpeed = 5f;
     public float runSpeed = 8f;
     public float gravity = -19.62f;
+    public float jumpHeight = 2f;
 
     [Header("Взаємодія")]
     public Camera playerCamera;
@@ -77,6 +78,12 @@ public class PlayerController : MonoBehaviour
         if (controller.isGrounded && velocity.y < 0)
         {
             velocity.y = -2f;
+        }
+
+        if (Input.GetButtonDown("Jump") && controller.isGrounded)
+        {
+            // Розраховуємо необхідну швидкість для досягнення заданої висоти стрибка
+            velocity.y = Mathf.Sqrt(jumpHeight * -2f * gravity);
         }
 
         float x = Input.GetAxis("Horizontal");

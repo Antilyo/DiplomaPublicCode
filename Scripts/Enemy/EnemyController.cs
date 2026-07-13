@@ -61,7 +61,6 @@ public class EnemyController : MonoBehaviour, IDamageable
         if (playerObj != null) Player = playerObj.transform;
     }
 
-    // Цей метод викликає LevelGenerator, коли все готово
     public void InitializeEnemy()
     {
         // Примусово "примагнічуємо" агента до NavMesh, щоб уникнути помилок висоти
@@ -115,6 +114,12 @@ public class EnemyController : MonoBehaviour, IDamageable
         else
         {
             Animator.SetTrigger("TakeDamage");
+
+            // викликаємо OnDamage() для поточному стану
+            if (StateMachine.CurrentEnemyState != null) 
+            {
+                StateMachine.CurrentEnemyState.OnDamage(); 
+            }
         }
     }
 
@@ -124,7 +129,6 @@ public class EnemyController : MonoBehaviour, IDamageable
         if (isDead) return;
         isDead = true;
 
-        // Спавн енергії перед смертю
         SpawnEnergyOrbs();
 
         Animator.SetBool("Die", true);

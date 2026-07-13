@@ -52,6 +52,12 @@ public class EnemyPatrolState : EnemyState
         }
     }
 
+    public override void OnDamage()
+    {
+        Debug.Log("Вдарили під час патрулювання!");
+        enemy.StateMachine.ChangeState(enemy.ChaseState);
+    }
+
     private void SetRandomDestination()
     {
         if (LevelGenerator.Instance != null && LevelGenerator.Instance.allPatrolPoints.Count > 0)

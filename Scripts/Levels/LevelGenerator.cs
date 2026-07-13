@@ -38,7 +38,7 @@ public class LevelGenerator : MonoBehaviour
 
     [Header("Спавн")]
     public GameObject playerCameraPrefab;
-    public GameObject enemyPrefab;
+    public List<GameObject> enemyPrefabs;
     public int enemyCount = 3;
 
     // списки для зберігання точок
@@ -413,7 +413,7 @@ public class LevelGenerator : MonoBehaviour
 
     private void SpawnEntities()
     {
-        // Спавн Гравця
+        // Спавн гравця
         if (playerCameraPrefab != null && startRoomSpawnPoint != null)
         {
             Vector3 spawnOffset = new Vector3(0, 1.1f, -3f);
@@ -425,21 +425,24 @@ public class LevelGenerator : MonoBehaviour
             Debug.LogWarning("Немає префабу гравця або точки спавну в стартовій кімнаті!");
         }
 
-        // Спавн Ворогів
-        if (enemyPrefab != null && allPatrolPoints.Count > 0)
+        // Спавн ворогів
+        if (enemyPrefabs != null && enemyPrefabs.Count > 0 && allPatrolPoints.Count > 0)
         {
             // Створюємо копію списку точок, щоб не спавнити двох ворогів в одній точці
             List<Transform> availableSpawnPoints = new List<Transform>(allPatrolPoints);
 
             for (int i = 0; i < enemyCount; i++)
             {
-                if (availableSpawnPoints.Count == 0) break; // Якщо закінчилися точки
+                if (availableSpawnPoints.Count == 0) break;
 
-                int randomIndex = Random.Range(0, availableSpawnPoints.Count);
-                Transform spawnPoint = availableSpawnPoints[randomIndex];
+                int randomPointIndex = Random.Range(0, availableSpawnPoints.Count);
+                Transform spawnPoint = availableSpawnPoints[randomPointIndex];
+
+                int randomEnemyIndex = Random.Range(0, enemyPrefabs.Count);
+                GameObject selectedEnemyPrefab = enemyPrefabs[randomEnemyIndex];
 
                 // Створюємо ворога і зберігаємо посилання на нього
-                GameObject enemyObj = Instantiate(enemyPrefab, spawnPoint.position, spawnPoint.rotation, levelParent);
+                GameObject enemyObj = Instantiate(selectedEnemyPrefab, spawnPoint.position, spawnPoint.rotation, levelParent);
 
                 // Шукаємо скрипт на створеному ворогу і даємо команду на старт
                 EnemyController enemyScript = enemyObj.GetComponent<EnemyController>();
@@ -448,8 +451,7 @@ public class LevelGenerator : MonoBehaviour
                     enemyScript.InitializeEnemy();
                 }
 
-                // Видаляємо точку зі списку доступних для спавну
-                availableSpawnPoints.RemoveAt(randomIndex);
+                availableSpawnPoints.RemoveAt(randomPointIndex); // Видаляємо точку зі списку доступних для спавну
             }
         }
     }

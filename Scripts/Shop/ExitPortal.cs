@@ -22,6 +22,15 @@ public class ExitPortal : MonoBehaviour
 
     private void Start()
     {
+        if (fadeImage == null)
+        {
+            GameObject fadeObj = GameObject.Find("FadeImage");
+            if (fadeObj != null)
+            {
+                fadeImage = fadeObj.GetComponent<Image>();
+            }
+        }
+
         if (isPortalToShop)
         {
             isLocked = true; // блокуємо перехід в магазин
@@ -57,14 +66,12 @@ public class ExitPortal : MonoBehaviour
             if (isPortalToShop && GameManager.Instance != null)
             {
                 GameManager.Instance.currentLevel++;
-                // переносимо залишок валюти
                 GameManager.Instance.currency += GameManager.Instance.levelCurrency;
                 Debug.Log($"Рівень пройдено! Додано {GameManager.Instance.levelCurrency} енергії. Загалом: {GameManager.Instance.currency}");
 
                 GameManager.Instance.levelCurrency = 0;
             }
 
-            // зберігаємо прогрес
             if (GameManager.Instance != null)
             {
                 GameManager.Instance.SaveToFile();
@@ -77,7 +84,6 @@ public class ExitPortal : MonoBehaviour
 
     private IEnumerator FadeAndLoadScene()
     {
-        
         Color fadeColor = fadeImage.color;
         float timer = 0f;
 

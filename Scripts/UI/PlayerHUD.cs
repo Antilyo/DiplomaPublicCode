@@ -7,6 +7,8 @@ public class PlayerHUD : MonoBehaviour
     public TextMeshProUGUI healthText;
     public TextMeshProUGUI staminaText;
     public TextMeshProUGUI energyText;
+    public GameObject strengthGroup;
+    public TextMeshProUGUI strengthText;
 
     [Header("Правий верхній кут")]
     public TextMeshProUGUI runestonesText;
@@ -29,35 +31,40 @@ public class PlayerHUD : MonoBehaviour
         // оновлення здоров'я та витривалості гравця
         if (player != null)
         {
-            healthText.text = $"Здоров'я: {Mathf.RoundToInt(player.CurrentHealth)} / {Mathf.RoundToInt(player.MaxHealth)}";
-            staminaText.text = $"Витривалість: {Mathf.RoundToInt(player.CurrentStamina)} / {Mathf.RoundToInt(player.MaxStamina)}";
+            healthText.text = $"{Mathf.RoundToInt(player.CurrentHealth)} / {Mathf.RoundToInt(player.MaxHealth)}";
+            staminaText.text = $"{Mathf.RoundToInt(player.CurrentStamina)} / {Mathf.RoundToInt(player.MaxStamina)}";
         }
 
-        // оновлення енергії
+        // оновлення енергії, сили, рун, рівня
         if (GameManager.Instance != null)
         {
             if (LevelGenerator.Instance != null)
             {
-                // знаходимось на рівні - показуємо поточну енергію рівня
-                energyText.text = $"Енергія: {GameManager.Instance.levelCurrency}";
+                // знаходимось на рівні
+                energyText.text = $"{GameManager.Instance.levelCurrency}";
+
+                if (runestonesText != null)
+                {
+                    runestonesText.gameObject.SetActive(true);
+                    runestonesText.text = $"Руни: {LevelGenerator.Instance.activatedRunestones} / {LevelGenerator.Instance.totalRunestones}";
+                }
+
+                if (strengthGroup != null) strengthGroup.SetActive(false);
             }
             else
             {
-                // в магазині - загальну суму
-                energyText.text = $"Енергія загальна: {GameManager.Instance.currency}";
+                energyText.text = $"{GameManager.Instance.currency}";
+
+                if (runestonesText != null) runestonesText.gameObject.SetActive(false);
+
+                if (strengthGroup != null)
+                {
+                    strengthGroup.SetActive(true);
+                    if (player != null) strengthText.text = $"{Mathf.RoundToInt(player.Strength)}";
+                }
             }
-        }
 
-        // оновлення рун 
-        if (LevelGenerator.Instance != null)
-        {
-            runestonesText.text = $"Руни: {LevelGenerator.Instance.activatedRunestones} / {LevelGenerator.Instance.totalRunestones}";
+            levelText.text = $"Рівень: {GameManager.Instance.currentLevel}";
         }
-        else
-        {
-            runestonesText.text = "Руни: - / -"; // в магазині
-        }
-
-        if (GameManager.Instance != null) levelText.text = $"Рівень: {GameManager.Instance.currentLevel}"; // оновлення рівня
     }
 }

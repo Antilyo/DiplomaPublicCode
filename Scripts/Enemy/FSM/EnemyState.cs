@@ -14,4 +14,5 @@ public class EnemyState // загальний клас для всіх станів, для входу, виходу, ап
     public virtual void EnterState() { }
     public virtual void ExitState() { }
     public virtual void FrameUpdate() { }
+    public virtual void OnDamage() { }
 }
